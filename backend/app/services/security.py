@@ -87,26 +87,12 @@ def check_otp(otp: OtpCode, code: str, max_attempts: int) -> tuple[bool, str]:
 
 def rate_limit_hit(bucket_key: str, max_hits: int, window_seconds: int) -> bool:
     """Record a hit and return True when the caller is still under the limit."""
-    now = dt.datetime.now(dt.timezone.utc)
-    window_start = now - dt.timedelta(seconds=window_seconds)
-    bucket = (
-        db.session.query(RateLimitBucket)
-        .filter(
-            RateLimitBucket.bucket_key == bucket_key,
-            RateLimitBucket.window_start > window_start,
-        )
-        .first()
-    )
-    if bucket is None:
-        bucket = RateLimitBucket(bucket_key=bucket_key, window_start=now, hits=0)
-        db.session.add(bucket)
-    bucket.hits += 1
-    db.session.commit()
-    return bucket.hits <= max_hits
+    from .rate_limiter import hit
+
+    return hit(bucket_key, max_hits, window_seconds)
 
 
 def rate_limit_clear(bucket_key: str) -> None:
-    db.session.query(RateLimitBucket).filter(
-        RateLimitBucket.bucket_key == bucket_key
-    ).delete()
-    db.session.commit()
+    from .rate_limiter import clear
+
+    clear(bucket_key)
