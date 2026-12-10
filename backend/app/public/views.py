@@ -370,6 +370,13 @@ def logout():
     return redirect(url_for("public.home"))
 
 
+@public_bp.route("/verify/receipt/<token>")
+def verify_receipt_page(token):
+    from app.api.v1.payments_api import verify_receipt
+
+    return verify_receipt(token)
+
+
 def _client_ip():
     return request.remote_addr or "unknown"
 

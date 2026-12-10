@@ -9,6 +9,10 @@ from app.services.i18n import available_languages, translate
 PROTOTYPE_BANNER = "Prototype. Not an official Magadh University website."
 
 CSRF_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+CSRF_EXEMPT_PATHS = (
+    "/api/v1/payments/webhook",
+    "/api/v1/payments/mock/",
+)
 
 
 def create_app(config_object=None):
@@ -51,6 +55,8 @@ def create_app(config_object=None):
     @app.before_request
     def csrf_protect():
         if request.method in CSRF_METHODS:
+            if any(request.path.startswith(p) for p in CSRF_EXEMPT_PATHS):
+                return None
             token = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token")
             if not token or token != session.get("csrf_token"):
                 if request.path.startswith("/api/"):

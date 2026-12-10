@@ -182,8 +182,10 @@ def upload_marks():
     text = file.stream.read().decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
     errors_total = 0
+    row_count = 0
     seen_regs = set()
     for raw in reader:
+        row_count += 1
         reg = (raw.get("registration_no") or "").strip()
         entry_status = (raw.get("entry_status") or "present").strip().lower()
         marks_raw = (raw.get("marks") or "").strip()
@@ -219,9 +221,9 @@ def upload_marks():
         )
     db.session.commit()
     audit.log("marks.uploaded", "marks_upload", upload.id,
-              {"rows": len(seen_regs), "errors": errors_total})
+              {"rows": row_count, "errors": errors_total})
     return jsonify(upload={"id": upload.id, "status": upload.status,
-                           "rows": len(seen_regs), "error_rows": errors_total}), 201
+                           "rows": row_count, "error_rows": errors_total}), 201
 
 
 @api_bp.post("/marks-uploads/<int:upload_id>/approve")

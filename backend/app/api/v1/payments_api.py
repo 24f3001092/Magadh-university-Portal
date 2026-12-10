@@ -53,6 +53,10 @@ def mock_gateway_complete(txn_id):
 
 
 @api_bp.get("/verify/receipt/<token>")
+def verify_receipt_api(token):
+    return verify_receipt(token)
+
+
 def verify_receipt(token):
     receipt = db.session.query(Receipt).filter(Receipt.verify_token == token).first()
     if receipt is None:
