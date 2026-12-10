@@ -3,4 +3,13 @@
 {% block content %}
 <h1 class="h3">{{ title }}</h1>
 {% for para in paragraphs %}<p>{{ para }}</p>{% endfor %}
+{% if items %}
+<ul>
+  {% for item in items %}
+  <li><strong>{{ item.title }}</strong>{% if item.detail %} — {{ item.detail }}{% endif %}</li>
+  {% endfor %}
+</ul>
+{% elif items is not none and items | length == 0 and not paragraphs %}
+<div class="empty-state">Nothing published yet.</div>
+{% endif %}
 {% endblock %}

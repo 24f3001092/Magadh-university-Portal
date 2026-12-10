@@ -94,3 +94,59 @@ def login(client, email, password=DEV_PASSWORD):
 
 def csv_file(text: bytes):
     return {"file": (io.BytesIO(text), "colleges.csv")}
+
+
+def make_services(app):
+    import json
+
+    from app.models.services import ServiceDef
+
+    with app.app_context():
+        migration = ServiceDef(
+            slug="migration-certificate", name_en="Migration Certificate",
+            fields=json.dumps([{"key": "purpose", "label_en": "Purpose", "type": "text", "required": True}]),
+            required_documents=json.dumps(["Last marksheet copy"]),
+            fee_minor=50000, fee_head="university",
+            approval_steps=json.dumps(["college", "university"]),
+            output_document="Migration certificate PDF", processing_days=15,
+        )
+        correction = ServiceDef(
+            slug="marksheet-correction-slip", name_en="Marksheet Correction Slip",
+            fields=json.dumps([{"key": "correction_detail", "label_en": "Detail", "type": "text", "required": True}]),
+            fee_minor=0, fee_head="university",
+            approval_steps=json.dumps(["college", "university"]),
+            output_document="Correction slip", processing_days=20,
+        )
+        duplicate = ServiceDef(
+            slug="duplicate-marksheet", name_en="Duplicate Marksheet",
+            fields=json.dumps([{"key": "session", "label_en": "Session", "type": "text", "required": True},
+                               {"key": "contact_email", "label_en": "Email", "type": "email", "required": True}]),
+            fee_minor=50000, fee_head="university",
+            approval_steps=json.dumps(["university"]),
+            output_document="Duplicate marksheet PDF", processing_days=20,
+        )
+        noc = ServiceDef(
+            slug="college-noc-affiliation", name_en="College NOC / affiliation application",
+            category="institution",
+            fields=json.dumps([{"key": "request_detail", "label_en": "Details", "type": "text", "required": True},
+                               {"key": "contact_email", "label_en": "Email", "type": "email", "required": True},
+                               {"key": "contact_phone", "label_en": "Phone", "type": "phone", "required": True}]),
+            fee_minor=1000000, fee_head="university",
+            approval_steps=json.dumps(["university"]),
+            output_document="NOC letter", processing_days=45,
+        )
+        db.session.add_all([migration, correction, duplicate, noc])
+        db.session.commit()
+        return {s.slug: s.id for s in (migration, correction, duplicate, noc)}
+
+
+def make_cell_officer(app):
+    from app.models.user import User
+    from app.services.security import hash_password
+
+    with app.app_context():
+        user = User(name="Cell Officer", email="cell@example.edu.in", role="cell_officer",
+                    password_hash=hash_password(DEV_PASSWORD), is_active=True)
+        db.session.add(user)
+        db.session.commit()
+        return user.id

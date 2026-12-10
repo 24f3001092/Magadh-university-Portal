@@ -1,5 +1,11 @@
+import datetime as dt
+
 from app.extensions import db
 from app.models.user import TimestampMixin
+
+
+def _utcnow():
+    return dt.datetime.now(dt.timezone.utc)
 
 PAGE_STATUSES = ("draft", "submitted", "approved", "returned", "published")
 
@@ -49,7 +55,7 @@ class Notice(db.Model, TimestampMixin):
     body_en = db.Column(db.Text)
     body_hi = db.Column(db.Text)
     category = db.Column(db.String(40), index=True)
-    publish_at = db.Column(db.DateTime, default=lambda: db.func.now())
+    publish_at = db.Column(db.DateTime, default=_utcnow)
     expiry_at = db.Column(db.DateTime)
     status = db.Column(db.String(20), default="published", nullable=False)
     created_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"))

@@ -131,12 +131,8 @@ STATIC_PAGES = {
     "tenders": {
         "title_en": "Tenders and e-Tenders",
         "title_hi": "निविदाएँ एवं ई-निविदाएँ",
-        "body_en": [
-            "Open tenders will be listed here with dates and documents. No tenders are open at present.",
-        ],
-        "body_hi": [
-            "खुली निविदाएँ यहाँ तिथियों एवं दस्तावेज़ों सहित प्रकाशित होंगी। वर्तमान में कोई निविदा खुली नहीं है।",
-        ],
+        "body_en": ["Open tenders are listed below with dates and documents."],
+        "body_hi": ["खुली निविदाएँ नीचे तिथियों एवं दस्तावेज़ों सहित सूचीबद्ध हैं।"],
     },
     "gallery": {
         "title_en": "Gallery",
@@ -333,10 +329,26 @@ def static_page(page_slug):
             "public/error.html", code=404, message="The page you were looking for does not exist."
         ), 404
     lang = g.lang
+    items = []
+    if page_slug == "tenders":
+        from app.models.exams import Tender
+
+        now = dt.datetime.now(dt.timezone.utc)
+        for tender in db.session.query(Tender).order_by(Tender.id.desc()).limit(50).all():
+            closes = tender.closes_at.replace(tzinfo=dt.timezone.utc) if tender.closes_at else None
+            if closes and closes < now:
+                continue
+            items.append(
+                {
+                    "title": tender.title_hi if lang == "hi" and tender.title_hi else tender.title_en,
+                    "detail": tender.description_hi if lang == "hi" and tender.description_hi else tender.description_en,
+                }
+            )
     return render_template(
         "public/static_page.html",
         title=page[f"title_{lang}"] or page["title_en"],
         paragraphs=[b for b in (page[f"body_{lang}"] or page["body_en"]) if b],
+        items=items,
     )
 
 

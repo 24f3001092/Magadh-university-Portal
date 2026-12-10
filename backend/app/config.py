@@ -26,6 +26,9 @@ class Config:
     LOGIN_RATE_LIMIT = (5, 300)
     OTP_RATE_LIMIT = (3, 600)
     PUBLIC_RESULT_RATE_LIMIT = (30, 60)
+    PAYMENT_WEBHOOK_SECRET = os.environ.get("PAYMENT_WEBHOOK_SECRET", "dev-webhook-secret")
+    UPLOAD_DIR = os.environ.get("UPLOAD_DIR")
+    MOCK_GATEWAY_URL = "/payments/mock"
 
     DEBUG_OTP_ECHO = _bool("DEBUG_OTP_ECHO", "1")
     prototype_banner = "Prototype. Not an official Magadh University website."

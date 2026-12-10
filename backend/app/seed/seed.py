@@ -9,6 +9,7 @@ from app import create_app, db
 from app.models.college import College, CollegeCourse
 from app.models.content import Notice
 from app.models.importing import StudentRecord
+from app.models.services import ServiceDef
 from app.models.user import User
 from app.services.security import hash_password
 
@@ -248,6 +249,70 @@ STUDENTS = [
     ("MU-REG-2024-0003", "Pooja Devi", "पूजा देवी", "MU-GY-011", "B.A.", "pooja.devi@example.edu.in", "+91 9111110003"),
 ]
 
+SERVICES = [
+    ("migration-certificate", "Migration Certificate", "प्रवासन प्रमाणपत्र", "student", 50000, "university", ["university"], "Migration certificate PDF", 15,
+     [{"key": "purpose", "label_en": "Purpose", "type": "text", "required": True}],
+     ["Last marksheet copy"]),
+    ("marksheet", "Marksheet", "अंकसूची", "student", 30000, "university", ["university"], "Marksheet PDF", 15,
+     [{"key": "session", "label_en": "Exam session", "type": "text", "required": True}],
+     []),
+    ("marksheet-correction-slip", "Marksheet Correction Slip", "अंकसूची संशोधन परचा", "student", 20000, "university", ["college", "university"], "Correction slip", 20,
+     [{"key": "correction_detail", "label_en": "What needs correcting", "type": "text", "required": True}],
+     ["Original marksheet copy"]),
+    ("new-registration-new-student", "New Registration (new student)", "नए छात्र पंजीकरण", "student", 100000, "university", ["college", "university"], "Registration certificate", 20,
+     [{"key": "course", "label_en": "Course", "type": "text", "required": True}],
+     ["Admission receipt", "Photo"]),
+    ("new-registration-old-student", "New Registration (old student)", "पुराने छात्र पंजीकरण", "student", 100000, "university", ["college", "university"], "Registration certificate", 20,
+     [{"key": "previous_registration_no", "label_en": "Previous registration no.", "type": "text", "required": True}],
+     []),
+    ("registration-correction", "Registration Correction", "पंजीकरण संशोधन", "student", 20000, "university", ["college", "university"], "Corrected registration certificate", 15,
+     [{"key": "correction_detail", "label_en": "What needs correcting", "type": "text", "required": True}],
+     ["Registration certificate copy"]),
+    ("duplicate-marksheet", "Duplicate Marksheet", "प्रति अंकसूची", "student", 50000, "university", ["university"], "Duplicate marksheet PDF", 20,
+     [{"key": "session", "label_en": "Exam session", "type": "text", "required": True},
+      {"key": "reason", "label_en": "Reason", "type": "text", "required": True}],
+     ["FIR/affidavit copy (if lost)"]),
+    ("duplicate-registration-certificate", "Duplicate Registration Certificate", "प्रति पंजीकरण प्रमाणपत्र", "student", 50000, "university", ["university"], "Duplicate registration certificate", 20,
+     [{"key": "reason", "label_en": "Reason", "type": "text", "required": True}],
+     []),
+    ("degree-certificate", "Degree Certificate", "उपाधि प्रमाणपत्र", "student", 100000, "university", ["university"], "Degree certificate", 30,
+     [{"key": "convocation_year", "label_en": "Convocation year", "type": "number", "required": True}],
+     ["Final marksheet copy"]),
+    ("provisional-degree-certificate", "Provisional Degree Certificate", "अंतरिम उपाधि प्रमाणपत्र", "student", 50000, "university", ["university"], "Provisional degree PDF", 10,
+     [],
+     []),
+    ("transcript-of-marks", "Transcript of Marks", "अंक विवरणी", "student", 100000, "university", ["university"], "Transcript PDF", 25,
+     [],
+     ["All marksheets copies"]),
+    ("phd-payments", "Ph.D. payments", "पीएच.डी. भुगतान", "student", 500000, "university", ["university"], None, 5,
+     [{"key": "purpose", "label_en": "Purpose (course work / fee)", "type": "text", "required": True}],
+     []),
+    ("med-exam-fee", "M.Ed. examination fee", "एम.एड. परीक्षा शुल्क", "student", 150000, "university", ["college", "university"], None, 5,
+     [{"key": "session", "label_en": "Session", "type": "text", "required": True}],
+     []),
+    ("bpharm-exam-fee", "B.Pharm examination fee", "बी.फार्म परीक्षा शुल्क", "student", 150000, "university", ["college", "university"], None, 5,
+     [{"key": "session", "label_en": "Session", "type": "text", "required": True}],
+     []),
+    ("other-exam-payments", "Other examination and purpose payments", "अन्य परीक्षा एवं उद्देश्य भुगतान", "student", 10000, "university", ["university"], None, 5,
+     [{"key": "purpose", "label_en": "Purpose", "type": "text", "required": True}],
+     []),
+    ("certificate-verification", "Certificate verification", "प्रमाणपत्र सत्यापन", "student", 20000, "university", ["university"], "Verification report", 10,
+     [{"key": "certificate_number", "label_en": "Certificate number", "type": "text", "required": True}],
+     ["Certificate copy"]),
+    ("college-noc-affiliation", "College NOC / affiliation application", "महाविद्यालय एनओसी / संबद्धता आवेदन", "institution", 1000000, "university", ["university"], "NOC letter", 45,
+     [{"key": "request_detail", "label_en": "Request details", "type": "text", "required": True},
+      {"key": "contact_email", "label_en": "Contact email", "type": "email", "required": True},
+      {"key": "contact_phone", "label_en": "Contact phone", "type": "phone", "required": True}],
+     ["College prospectus", "Trust/society documents"]),
+]
+
+TENDERS = [
+    ("Supply of furniture for university departments", "विश्वविद्यालय विभागों हेतु फर्नीचर आपूर्ति",
+     "Sealed tenders invited for supply of furniture. Prototype sample entry.",
+     "विश्वविद्यालय विभागों हेतु फर्नीचर आपूर्ति हेतु निविदाएँ आमंत्रित। (प्रोटोटाइप)",
+     30),
+]
+
 
 def slugify(value: str) -> str:
     import re
@@ -352,6 +417,56 @@ def run(app=None):
                     is_active=True,
                 )
             )
+
+        db.session.add(
+            User(
+                name="Smt. Kalpana Devi",
+                email="cell.officer@mu-portal.example.edu.in",
+                role="cell_officer",
+                password_hash=hash_password(DEV_PASSWORD),
+                is_active=True,
+            )
+        )
+
+        for slug, name_en, name_hi, category, fee_minor, fee_head, steps, output, days, fields, docs in SERVICES:
+            import json as _json
+
+            db.session.add(
+                ServiceDef(
+                    slug=slug,
+                    name_en=name_en,
+                    name_hi=name_hi,
+                    category=category,
+                    fee_minor=fee_minor,
+                    fee_head=fee_head,
+                    approval_steps=_json.dumps(steps),
+                    output_document=output,
+                    processing_days=days,
+                    fields=_json.dumps(fields, ensure_ascii=False),
+                    required_documents=_json.dumps(docs, ensure_ascii=False),
+                )
+            )
+
+        import datetime as _dt
+
+        from app.models.exams import ExamSession, Tender
+
+        for title_en, title_hi, desc_en, desc_hi, days_open in TENDERS:
+            db.session.add(
+                Tender(
+                    title_en=title_en,
+                    title_hi=title_hi,
+                    description_en=desc_en,
+                    description_hi=desc_hi,
+                    opens_at=_dt.datetime.now(_dt.timezone.utc),
+                    closes_at=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(days=days_open),
+                    created_by_user_id=None,
+                )
+            )
+
+        db.session.add(
+            ExamSession(name_en="B.A. Part-I Examination 2026", year=2026, semester="Part-I")
+        )
 
         now = dt.datetime.now(dt.timezone.utc)
         notices = [

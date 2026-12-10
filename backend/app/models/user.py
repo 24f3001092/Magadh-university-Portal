@@ -22,11 +22,14 @@ ROLES = (
     "college_staff",
     "student",
     "alumnus",
+    "cell_officer",
 )
 
 UNIVERSITY_ROLES = ("super_admin", "university_admin", "exam_controller", "finance_officer")
 TWO_FA_ROLES = ("super_admin", "university_admin", "exam_controller", "finance_officer")
 COLLEGE_SCOPED_ROLES = ("college_admin", "college_staff")
+EXAM_ROLES = ("exam_controller", "super_admin", "university_admin")
+CELL_COMMITTEE_ROLES = ("cell_officer", "super_admin")
 
 
 class User(db.Model, TimestampMixin):

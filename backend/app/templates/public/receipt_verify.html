@@ -1,0 +1,18 @@
+{% extends "public/base.html" %}
+{% block title %}Receipt verification{% endblock %}
+{% block content %}
+<h1 class="h3">Receipt verification</h1>
+{% if paid %}
+<div class="alert alert-success" role="status">This receipt is genuine and the payment is confirmed.</div>
+<dl class="row">
+  <dt class="col-5">Receipt number</dt><dd class="col-7">{{ receipt.number }}</dd>
+  <dt class="col-5">Service</dt><dd class="col-7">{{ service_name or '—' }}</dd>
+  <dt class="col-5">Amount</dt><dd class="col-7">₹ {{ '%.2f' % (payment.amount_minor / 100) }}</dd>
+  <dt class="col-5">Status</dt><dd class="col-7">Paid</dd>
+  <dt class="col-5">Date</dt><dd class="col-7">{{ receipt.created_at.strftime('%d %b %Y') }}</dd>
+</dl>
+<p class="small text-muted">For privacy, this page shows the minimum details needed to verify the receipt. Personal data is not displayed.</p>
+{% else %}
+<div class="alert alert-danger" role="alert">No confirmed payment found for this receipt link.</div>
+{% endif %}
+{% endblock %}
