@@ -190,6 +190,26 @@ production deployment; do not quote these figures as capacity.
 - CSV import with preview/errors/duplicates/rollback
 - Vue 3 dashboard shell (login, dashboard placeholder)
 
+## Hardening additions (post-Phase-6)
+
+- **Celery wiring**: `backend/app/celery_app.py` + `backend/app/tasks.py`
+  (email/SMS/notification/PDF stubs). Workers start with
+  `celery -A app.celery_app worker` once `CELERY_BROKER_URL` (Redis) is set.
+- **Redis-backed rate limiting**: `backend/app/services/rate_limiter.py` uses
+  Redis when `RATE_LIMIT_BACKEND=redis` (auto-detected), falling back to the DB
+  bucket table.
+- **Storage abstraction**: `backend/app/services/storage.py` — local disk by
+  default, S3-compatible private storage via `STORAGE_BACKEND=s3` +
+  `S3_*` settings.
+- **Vue portal screens**: student services (dynamic service-engine forms),
+  my applications (upload/submit/pay/track with receipt + timeline), my results,
+  college dashboard (checklist + pending verifications), grievances — routed in
+  the Vue app with en/hi strings.
+- **Network load test**: `python3 scripts/loadtest.py --base-url http://127.0.0.1:5000 --threads 16 --seconds 8`.
+  Measured against the single-threaded Flask dev server on loopback: 279 req/s,
+  p50 41 ms, p95 150 ms, 0 errors. This is a **dev-server measurement**, not a
+  gunicorn/production capacity claim.
+
 ## Not done yet (planned phases)
 
 - Phase 2: college dashboards, draft→published approval workflow

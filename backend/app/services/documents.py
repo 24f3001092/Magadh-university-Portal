@@ -31,10 +31,15 @@ def save_document(stream, original_filename: str, content_type: str) -> dict:
     if len(data) > MAX_DOC_BYTES:
         raise ValueError("Document exceeds the 5 MB size limit.")
     stored = f"{uuid.uuid4().hex}{os.path.splitext(original_filename or 'doc')[1][:10]}"
-    path = os.path.join(upload_dir(), stored)
-    with open(path, "wb") as fh:
-        fh.write(data)
-    if not malware_scan_hook(path):
-        os.remove(path)
+
+    import io
+
+    from .storage import get_storage
+
+    scan_stream = io.BytesIO(data)
+    result = get_storage().save(scan_stream, stored)
+    scan_stream.seek(0)
+    if not malware_scan_hook(stored):
+        get_storage().delete(result["key"])
         raise ValueError("Document failed the malware scan.")
-    return {"stored_filename": stored, "content_type": content_type, "size_bytes": len(data)}
+    return {"stored_filename": result["key"], "content_type": content_type, "size_bytes": len(data)}

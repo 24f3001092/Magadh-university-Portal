@@ -30,6 +30,16 @@ class Config:
     UPLOAD_DIR = os.environ.get("UPLOAD_DIR")
     MOCK_GATEWAY_URL = "/payments/mock"
 
+    STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local")
+    S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL")
+    S3_BUCKET = os.environ.get("S3_BUCKET", "magadh-documents")
+    S3_ACCESS_KEY = os.environ.get("S3_ACCESS_KEY")
+    S3_SECRET_KEY = os.environ.get("S3_SECRET_KEY")
+    S3_REGION = os.environ.get("S3_REGION", "us-east-1")
+
+    CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", os.environ.get("REDIS_URL", "redis://localhost:6379/1"))
+    RATE_LIMIT_BACKEND = os.environ.get("RATE_LIMIT_BACKEND", "auto")
+
     DEBUG_OTP_ECHO = _bool("DEBUG_OTP_ECHO", "1")
     prototype_banner = "Prototype. Not an official Magadh University website."
 

@@ -3,7 +3,14 @@
   <nav class="navbar navbar-expand bg-light">
     <div class="container">
       <router-link class="navbar-brand fw-bold" to="/">Magadh University</router-link>
-      <div class="ms-auto d-flex gap-2 align-items-center">
+      <div class="ms-auto d-flex gap-2 align-items-center flex-wrap">
+        <nav aria-label="Portal" class="d-flex gap-2">
+          <router-link class="nav-link py-0" to="/services">{{ $t('servicesTitle') }}</router-link>
+          <router-link v-if="auth.user" class="nav-link py-0" to="/applications">{{ $t('myApplications') }}</router-link>
+          <router-link v-if="auth.user" class="nav-link py-0" to="/results">{{ $t('myResults') }}</router-link>
+          <router-link v-if="auth.user && auth.user.role === 'college'" class="nav-link py-0" to="/college">{{ $t('collegeDashboard') }}</router-link>
+          <router-link v-if="auth.user" class="nav-link py-0" to="/grievances">{{ $t('grievances') }}</router-link>
+        </nav>
         <select v-model="$i18n.locale" class="form-select form-select-sm w-auto" aria-label="Language">
           <option value="en">English</option>
           <option value="hi">हिन्दी</option>

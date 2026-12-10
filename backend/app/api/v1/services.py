@@ -277,6 +277,27 @@ def pending_college_verification():
     return jsonify(applications=[application_to_dict(a) for a in rows])
 
 
+@api_bp.get("/applications/<int:app_id>/documents/<int:doc_id>/download")
+@require_login
+def download_document(app_id, doc_id):
+    application, error = _load_own_application(app_id)
+    if error:
+        return error
+    doc = db.session.get(ApplicationDocument, doc_id)
+    if doc is None or doc.application_id != application.id:
+        return jsonify(error="Document not found."), 404
+    from flask import send_file
+
+    from app.services.storage import get_storage
+
+    return send_file(
+        get_storage().open(doc.stored_filename),
+        as_attachment=True,
+        download_name=doc.original_filename,
+        mimetype=doc.content_type or "application/octet-stream",
+    )
+
+
 @api_bp.post("/applications/<int:app_id>/pay")
 @require_login
 def create_payment(app_id):
