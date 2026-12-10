@@ -1,0 +1,62 @@
+/* Magadh University portal — prototype styles. Mobile-first, 360px tested. */
+:root {
+  --mu-maroon: #6d1a36;
+  --mu-gold: #b8860b;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: #fff;
+  padding: .5rem 1rem;
+  z-index: 1050;
+}
+.skip-link:focus { left: 0; }
+
+.prototype-banner {
+  background: #222;
+  color: #ffd;
+  font-size: .8rem;
+  padding: .35rem .75rem;
+  text-align: center;
+}
+
+.site-header { border-bottom: 2px solid var(--mu-maroon); background: #faf7f2; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--mu-maroon); text-decoration: none; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  background: var(--mu-maroon); color: #fff; font-size: .8rem;
+}
+
+.nav-details summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
+.nav-list { list-style: none; padding-left: .5rem; margin: 0 0 .5rem; }
+.nav-list li a { display: block; padding: .35rem 0; color: #333; text-decoration: none; }
+.nav-list li a:hover, .nav-list li a[aria-current="page"] { color: var(--mu-maroon); font-weight: 600; }
+
+.notice-ticker {
+  border: 1px solid #e2d7c8; background: #fffaf0; border-radius: .5rem;
+  padding: .5rem .75rem; overflow: hidden;
+}
+.ticker-track { white-space: nowrap; animation: ticker 30s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; white-space: normal; } }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+.quick-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .5rem; }
+.quick-links a {
+  display: block; padding: .75rem; border: 1px solid #e2d7c8; border-radius: .5rem;
+  text-decoration: none; color: var(--mu-maroon); background: #fff; text-align: center;
+}
+
+.badge-verified { background: #1a7f37; }
+.badge-unverified { background: #9a6700; }
+
+.college-card { border: 1px solid #e2d7c8; border-radius: .5rem; padding: .75rem; background: #fff; height: 100%; }
+
+.site-footer { background: #f4efe6; border-top: 1px solid #e2d7c8; font-size: .85rem; }
+.footer-links { list-style: none; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.empty-state { text-align: center; padding: 2rem 1rem; color: #666; background: #fafafa; border: 1px dashed #ccc; border-radius: .5rem; }
+
+.form-narrow { max-width: 26rem; }

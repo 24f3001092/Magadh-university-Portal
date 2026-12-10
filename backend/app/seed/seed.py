@@ -1,0 +1,348 @@
+"""Seed the database with fictional demo data.
+
+Run from the backend directory:
+    python -m app.seed.seed
+"""
+import datetime as dt
+
+from app import create_app, db
+from app.models.college import College, CollegeCourse
+from app.models.content import Notice
+from app.models.importing import StudentRecord
+from app.models.user import User
+from app.services.security import hash_password
+
+DEV_PASSWORD = "ChangeMe#2024"
+DEV_2FA_SECRETS = {
+    "super_admin": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+    "university_admin": "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU",
+    "exam_controller": "MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK",
+    "finance_officer": "NBSWY3DPFQQFO33SNBSWY3DPFQQFO33S",
+}
+
+COLLEGES = [
+    {
+        "name_en": "Nalanda Valley College",
+        "name_hi": "नालंदा वैली कॉलेज",
+        "code": "MU-NC-001",
+        "type": "constituent",
+        "district": "Nalanda",
+        "block": "Silao",
+        "address": "Station Road, Silao, Nalanda, Bihar 803117",
+        "principal_name": "Dr. Sunita Prasad",
+        "principal_email": "principal.sunita@example.edu.in",
+        "principal_phone": "+91 9000000001",
+        "phone": "+91 9000000002",
+        "email": "office@nalandavalley.example.edu.in",
+        "website": "https://nalanda-valley.example.edu.in",
+        "established_year": 1958,
+        "verified": True,
+        "latitude": 25.125,
+        "longitude": 85.42,
+        "courses": [
+            ("B.A. History", "Undergraduate", 120, 12),
+            ("B.Sc. Physics", "Undergraduate", 60, 4),
+            ("M.A. History", "Postgraduate", 40, 0),
+        ],
+    },
+    {
+        "name_en": "Bodh Gaya Law College",
+        "name_hi": "बोधगया विधि महाविद्यालय",
+        "code": "MU-LC-002",
+        "type": "law",
+        "district": "Gaya",
+        "block": "Bodh Gaya",
+        "address": "Dharmashala Road, Bodh Gaya, Bihar 824231",
+        "principal_name": "Prof. Ramesh Kumar",
+        "principal_email": "principal.ramesh@example.edu.in",
+        "principal_phone": "+91 9000000003",
+        "phone": "+91 9000000004",
+        "email": "office@bg-law.example.edu.in",
+        "website": "https://bg-law.example.edu.in",
+        "established_year": 1975,
+        "verified": True,
+        "courses": [("B.A. LL.B.", "Integrated", 100, 8)],
+    },
+    {
+        "name_en": "Atri Degree College",
+        "code": "MU-GY-011",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Atri",
+        "address": "Atri Block Headquarters, Gaya, Bihar 823003",
+        "temporary_campus": True,
+        "campus_address": "Block Resource Centre Building, Atri (temporary campus)",
+        "principal_name": "Dr. Anil Bharti",
+        "phone": "+91 9000000011",
+        "email": "atri@example.edu.in",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120)],
+    },
+    {
+        "name_en": "Banke Bazar Degree College",
+        "code": "MU-GY-012",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Banke Bazar",
+        "address": "Banke Bazar Block Headquarters, Gaya, Bihar 824207",
+        "temporary_campus": True,
+        "campus_address": "Community Hall Campus, Banke Bazar (temporary campus)",
+        "principal_name": "Prof. Meena Kumari",
+        "phone": "+91 9000000012",
+        "email": "bankebazar@example.edu.in",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120), ("B.Sc.", "Undergraduate", 60, 60)],
+    },
+    {
+        "name_en": "Dumaria Degree College",
+        "code": "MU-GY-013",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Dumaria",
+        "address": "Dumaria Block Headquarters, Gaya, Bihar 824206",
+        "temporary_campus": True,
+        "campus_address": "Block Education Office Campus, Dumaria (temporary campus)",
+        "principal_name": "Dr. Sanjay Paswan",
+        "phone": "+91 9000000013",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120)],
+    },
+    {
+        "name_en": "Konch Degree College",
+        "code": "MU-GY-014",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Konch",
+        "address": "Konch Block Headquarters, Gaya, Bihar 824210",
+        "temporary_campus": True,
+        "campus_address": "Old Middle School Building, Konch (temporary campus)",
+        "principal_name": "Prof. Usha Devi",
+        "phone": "+91 9000000014",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120)],
+    },
+    {
+        "name_en": "Mohanpur Degree College",
+        "code": "MU-GY-015",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Mohanpur",
+        "address": "Mohanpur Block Headquarters, Gaya, Bihar 824207",
+        "temporary_campus": True,
+        "campus_address": "Panchayat Bhavan Campus, Mohanpur (temporary campus)",
+        "principal_name": "Dr. Vijay Sharma",
+        "phone": "+91 9000000015",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120), ("B.Ed.", "Undergraduate", 50, 50)],
+    },
+    {
+        "name_en": "Mohra Degree College",
+        "code": "MU-GY-016",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Mohra",
+        "address": "Mohra Block Headquarters, Gaya, Bihar 824120",
+        "temporary_campus": True,
+        "campus_address": "ITI Building Campus, Mohra (temporary campus)",
+        "principal_name": "Prof. Kavita Sinha",
+        "phone": "+91 9000000016",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120)],
+    },
+    {
+        "name_en": "Neemchak Bathani Degree College",
+        "code": "MU-GY-017",
+        "type": "new_government_degree",
+        "district": "Gaya",
+        "block": "Neemchak Bathani",
+        "address": "Neemchak Bathani Block Headquarters, Gaya, Bihar 824233",
+        "temporary_campus": True,
+        "campus_address": "High School Annexe, Neemchak Bathani (temporary campus)",
+        "principal_name": "Dr. Prakash Jha",
+        "phone": "+91 9000000017",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 120, 120), ("B.Sc.", "Undergraduate", 60, 60)],
+    },
+    {
+        "name_en": "Sherghati Minority Women's College",
+        "code": "MU-MC-003",
+        "type": "minority",
+        "district": "Gaya",
+        "block": "Sherghati",
+        "address": "Mohanpur Road, Sherghati, Gaya, Bihar 824211",
+        "principal_name": "Dr. Naseem Akhtar",
+        "phone": "+91 9000000021",
+        "email": "sherghati-wc@example.edu.in",
+        "verified": False,
+        "courses": [("B.A.", "Undergraduate", 180, 24)],
+    },
+    {
+        "name_en": "Arwal College of Vocational Studies",
+        "code": "MU-VC-004",
+        "type": "vocational",
+        "district": "Arwal",
+        "block": "Arwal",
+        "address": "NH-139, Arwal, Bihar 804401",
+        "principal_name": "Dr. Deepak Ranjan",
+        "phone": "+91 9000000031",
+        "email": "arwal-voc@example.edu.in",
+        "verified": False,
+        "courses": [("B.Voc. Retail Management", "Undergraduate", 50, 10)],
+    },
+    {
+        "name_en": "Jehanabad B.Ed. College",
+        "code": "MU-BE-005",
+        "type": "bed",
+        "district": "Jehanabad",
+        "block": "Jehanabad",
+        "address": "Kako Road, Jehanabad, Bihar 804408",
+        "principal_name": "Prof. Shabnam Ara",
+        "phone": "+91 9000000041",
+        "email": "jehanabad-bed@example.edu.in",
+        "verified": False,
+        "courses": [("B.Ed.", "Undergraduate", 100, 6)],
+    },
+]
+
+STUDENTS = [
+    ("MU-REG-2023-0001", "Aarti Kumari", "आरती कुमारी", "MU-NC-001", "B.A. History", "aarti.kumari@example.edu.in", "+91 9111110001"),
+    ("MU-REG-2023-0002", "Rohit Kumar", "रोहित कुमार", "MU-LC-002", "B.A. LL.B.", "rohit.kumar@example.edu.in", "+91 9111110002"),
+    ("MU-REG-2024-0003", "Pooja Devi", "पूजा देवी", "MU-GY-011", "B.A.", "pooja.devi@example.edu.in", "+91 9111110003"),
+]
+
+
+def slugify(value: str) -> str:
+    import re
+    import unicodedata
+
+    value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-zA-Z0-9]+", "-", value).strip("-").lower()
+
+
+def run(app=None):
+    app = app or create_app()
+    with app.app_context():
+        if db.session.query(College).count() > 0:
+            print("Database already seeded; skipping. Drop the database to re-seed.")
+            return
+        colleges_by_code = {}
+        for spec in COLLEGES:
+            college = College(
+                slug=slugify(spec["name_en"]),
+                name_en=spec["name_en"],
+                name_hi=spec.get("name_hi"),
+                code=spec["code"],
+                type=spec["type"],
+                district=spec["district"],
+                block=spec["block"],
+                address=spec["address"],
+                temporary_campus=spec.get("temporary_campus", False),
+                campus_address=spec.get("campus_address"),
+                principal_name=spec.get("principal_name"),
+                principal_email=spec.get("principal_email"),
+                principal_phone=spec.get("principal_phone"),
+                phone=spec.get("phone"),
+                email=spec.get("email"),
+                website=spec.get("website"),
+                established_year=spec.get("established_year"),
+                verified=spec.get("verified", False),
+                latitude=spec.get("latitude"),
+                longitude=spec.get("longitude"),
+            )
+            db.session.add(college)
+            db.session.flush()
+            colleges_by_code[spec["code"]] = college
+            for course_name, level, seats, vacancies in spec.get("courses", []):
+                db.session.add(
+                    CollegeCourse(
+                        college_id=college.id,
+                        name_en=course_name,
+                        level=level,
+                        seats=seats,
+                        vacancies=vacancies,
+                    )
+                )
+
+        for reg_no, name_en, name_hi, code, course, email, phone in STUDENTS:
+            db.session.add(
+                StudentRecord(
+                    registration_no=reg_no,
+                    name_en=name_en,
+                    name_hi=name_hi,
+                    college_id=colleges_by_code[code].id,
+                    course=course,
+                    email=email,
+                    phone=phone,
+                )
+            )
+
+        staff_accounts = [
+            ("Dr. Vikram Singh", "superadmin@mu-portal.example.edu.in", "super_admin", None),
+            ("Smt. Rekha Mishra", "uniadmin@mu-portal.example.edu.in", "university_admin", None),
+            ("Prof. Hari Om", "examctrl@mu-portal.example.edu.in", "exam_controller", None),
+            ("Sri Nandan Kumar", "finance@mu-portal.example.edu.in", "finance_officer", None),
+            ("Dr. Sunita Prasad", "principal.nv@example.edu.in", "college_admin", "MU-NC-001"),
+            ("Prof. Ramesh Kumar", "principal.bgl@example.edu.in", "college_admin", "MU-LC-002"),
+            ("Shri Rajesh Yadav", "staff.nv@example.edu.in", "college_staff", "MU-NC-001"),
+        ]
+        users = {}
+        for name, email, role, code in staff_accounts:
+            secret = DEV_2FA_SECRETS.get(role)
+            user = User(
+                name=name,
+                email=email,
+                role=role,
+                college_id=colleges_by_code[code].id if code else None,
+                password_hash=hash_password(DEV_PASSWORD),
+                is_active=True,
+                twofa_secret=secret,
+                twofa_enabled=bool(secret),
+            )
+            db.session.add(user)
+            users[role] = user
+
+        for i, (reg_no, name_en, _hi, _c, _course, email, phone) in enumerate(STUDENTS, start=1):
+            db.session.add(
+                User(
+                    name=name_en,
+                    email=email,
+                    phone=phone,
+                    role="student",
+                    registration_no=reg_no,
+                    college_id=colleges_by_code["MU-NC-001"].id if i == 1 else None,
+                    password_hash=hash_password(DEV_PASSWORD),
+                    is_active=True,
+                )
+            )
+
+        now = dt.datetime.now(dt.timezone.utc)
+        notices = [
+            ("Ph.D. course work registration opens", "Ph.D. पाठ्यक्रम पंजीकरण प्रारंभ", "Registration for the Ph.D. course work is open on the student services portal (prototype).", "पीएच.डी. कोर्स वर्क हेतु पंजीकरण छात्र सेवा पोर्टल पर प्रारंभ है (प्रोटोटाइप)।", "academics", 1),
+            ("Examination form dates for odd semester", "विषम सेमेस्टर परीक्षा फ़ॉर्म तिथियाँ", "Examination forms will open soon. Dates will be announced by the Examination Controller.", "परीक्षा फ़ॉर्म शीघ्र खुलेंगे। तिथियों की घोषणा परीक्षा नियंत्रक द्वारा की जाएगी।", "examination", 1),
+            ("College profile verification drive", "महाविद्यालय प्रोफ़ाइल सत्यापन अभियान", "Principals are requested to verify their college profiles on the college dashboard (prototype).", "प्राचार्यगण से अनुरोध है कि महाविद्यालय डैशबोर्ड पर अपनी प्रोफ़ाइल सत्यापित करें (प्रोटोटाइप)।", "administration", None),
+        ]
+        for title_en, title_hi, body_en, body_hi, category, code_or_none in notices:
+            college = colleges_by_code[code_or_none] if isinstance(code_or_none, str) else None
+            db.session.add(
+                Notice(
+                    college_id=college.id if college else None,
+                    title_en=title_en,
+                    title_hi=title_hi,
+                    body_en=body_en,
+                    body_hi=body_hi,
+                    category=category,
+                    publish_at=now,
+                )
+            )
+
+        db.session.commit()
+        print("Seed complete (all data is fictional).")
+        print(f"  Staff login password (dev only): {DEV_PASSWORD}")
+        print("  2FA is enabled for staff; base32 secrets (dev only):")
+        for role, secret in DEV_2FA_SECRETS.items():
+            print(f"    {role}: {secret}")
+        print("  Student accounts use the same dev password; sign-up flow uses OTP.")
+
+
+if __name__ == "__main__":
+    run()

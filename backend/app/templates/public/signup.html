@@ -1,0 +1,35 @@
+{% extends "public/base.html" %}
+{% block title %}{{ t('signup_title') }}{% endblock %}
+{% block content %}
+<div class="form-narrow mx-auto">
+  <h1 class="h3">{{ t('signup_title') }}</h1>
+  <p class="small text-muted">{{ t('signup_intro') }}</p>
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/signup">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="mb-3">
+      <label class="form-label" for="name">{{ t('signup_name') }}</label>
+      <input class="form-control" id="name" name="name" autocomplete="name" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="registration_no">{{ t('signup_registration') }}</label>
+      <input class="form-control" id="registration_no" name="registration_no" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">{{ t('signup_email') }}</label>
+      <input class="form-control" type="email" id="email" name="email" autocomplete="email">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="phone">{{ t('signup_phone') }}</label>
+      <input class="form-control" id="phone" name="phone" inputmode="numeric" autocomplete="tel">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="password">{{ t('signup_password') }}</label>
+      <input class="form-control" type="password" id="password" name="password" autocomplete="new-password" minlength="10" required>
+      <div class="form-text">{{ t('signup_password_help') }}</div>
+    </div>
+    <p class="small text-muted">We collect only your name, registration number and one contact detail to verify and operate your account (see <a href="/privacy">Privacy</a>).</p>
+    <button class="btn btn-primary w-100" type="submit">{{ t('signup_submit') }}</button>
+  </form>
+</div>
+{% endblock %}

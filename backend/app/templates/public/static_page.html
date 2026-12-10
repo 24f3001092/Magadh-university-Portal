@@ -1,0 +1,6 @@
+{% extends "public/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ title }}</h1>
+{% for para in paragraphs %}<p>{{ para }}</p>{% endfor %}
+{% endblock %}

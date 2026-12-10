@@ -1,0 +1,41 @@
+{% extends "public/base.html" %}
+{% block title %}{{ t('nav_home') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('site_name') }}</h1>
+<p class="text-muted">Bodh Gaya, Bihar</p>
+
+<section aria-label="{{ t('notices') }}" class="mb-4">
+  <h2 class="h5">{{ t('latest_notices') }}</h2>
+  {% if notices %}
+  <div class="notice-ticker" role="marquee">
+    <div class="ticker-track">
+      {% for n in notices %}<span class="me-4">📄 {{ n.title_hi or n.title_en }}</span>{% endfor %}
+    </div>
+  </div>
+  <ul class="list-unstyled mt-3">
+    {% for n in notices %}
+    <li class="mb-2">
+      <strong>{{ n.title_hi if lang == 'hi' and n.title_hi else n.title_en }}</strong>
+      {% if lang == 'hi' and n.title_hi %}<span class="d-block small text-muted">{{ n.title_en }}</span>{% endif %}
+      {% set body = n.body_hi if lang == 'hi' and n.body_hi else n.body_en %}
+      {% if body %}<span class="d-block small">{{ body }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">{{ t('results_empty') }}</div>
+  {% endif %}
+</section>
+
+<section aria-label="{{ t('quick_links') }}" class="mb-4">
+  <h2 class="h5">{{ t('quick_links') }}</h2>
+  <ul class="quick-links">
+    {% for key, url in quick_links %}<li><a href="{{ url }}">{{ t(key) }}</a></li>{% endfor %}
+  </ul>
+</section>
+
+<section aria-label="{{ t('nav_colleges') }}" class="mb-4">
+  <h2 class="h5">{{ t('nav_colleges') }}</h2>
+  <p><a class="btn btn-outline-primary" href="/colleges">{{ t('link_colleges') }} →</a></p>
+</section>
+{% endblock %}

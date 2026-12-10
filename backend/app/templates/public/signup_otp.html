@@ -1,0 +1,20 @@
+{% extends "public/base.html" %}
+{% block title %}{{ t('otp_title') }}{% endblock %}
+{% block content %}
+<div class="form-narrow mx-auto">
+  <h1 class="h3">{{ t('otp_title') }}</h1>
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+  {% if debug_otp %}
+  <div class="alert alert-info">{{ t('demo_otp_note') }} <strong><code>{{ debug_otp }}</code></strong></div>
+  {% endif %}
+  <form method="post" action="/signup/verify">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="otp_id" value="{{ otp_id }}">
+    <div class="mb-3">
+      <label class="form-label" for="code">{{ t('otp_label') }}</label>
+      <input class="form-control" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">{{ t('otp_submit') }}</button>
+  </form>
+</div>
+{% endblock %}

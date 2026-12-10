@@ -1,0 +1,4 @@
+name_en,name_hi,code,type,district,block,address,principal_name,principal_email,principal_phone,phone,email,website,established_year
+Wazirganj Degree College,वज़ीरगंज डिग्री कॉलेज,MU-GY-021,new_government_degree,Gaya,Wazirganj,Wazirganj Block Headquarters Gaya Bihar 805131,"Dr. Ram Naresh Singh",principal.wazirganj@example.edu.in,+91 9000000021,+91 9000000022,office@wazirganj.example.edu.in,https://wazirganj.example.edu.in,2024
+Tekari Evening College,तेकारी इवनिंग कॉलेज,MU-GY-022,affiliated,Gaya,Tekari,"College Chowk, Tekari, Gaya, Bihar 824207","Prof. Savitri Devi",principal.tekari@example.edu.in,+91 9000000023,,office@tekari.example.edu.in,https://tekari.example.edu.in,1981
+ Imamganj Degree College,,MU-GY-023,new_government_degree,Gaya,Imamganj,Imamganj Block Gaya Bihar 824208,Dr. Mohan Lal,,,+91 9000000025,,,

@@ -1,0 +1,9 @@
+{% extends "public/base.html" %}
+{% block title %}{{ code }} — {{ t('error_title') }}{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <h1 class="h3">{{ code }} · {{ t('error_title') }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="/">{{ t('back_home') }}</a>
+</div>
+{% endblock %}

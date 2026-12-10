@@ -1,0 +1,76 @@
+{% extends "public/base.html" %}
+{% block title %}{{ college.name_en }}{% endblock %}
+{% block content %}
+<nav aria-label="Breadcrumb"><a href="/colleges">← {{ t('back_to_directory') }}</a></nav>
+<h1 class="h3 mt-2">{{ college.name_hi if lang == 'hi' and college.name_hi else college.name_en }}</h1>
+{% if lang == 'hi' and college.name_hi %}<p class="text-muted">{{ college.name_en }}</p>{% endif %}
+<p>
+  {% if college.code %}<span class="badge bg-secondary">{{ college.code }}</span>{% endif %}
+  <span class="badge bg-light text-dark">{{ college.type.replace('_', ' ') }}</span>
+  <span class="badge {{ 'badge-verified' if college.verified else 'badge-unverified' }}">{{ t('verified_badge') if college.verified else t('unverified_badge') }}</span>
+  {% if college.temporary_campus %}<span class="badge bg-warning text-dark">{{ t('campus_note') }}</span>{% endif %}
+</p>
+
+<section class="mb-4" aria-label="{{ t('address') }}">
+  <h2 class="h5">{{ t('address') }}</h2>
+  <p>{{ college.address or '—' }}</p>
+  <p class="small text-muted">{{ college.district or '' }}{% if college.block %} · {{ college.block }}{% endif %}{% if college.established_year %} · {{ t('established') }}: {{ college.established_year }}{% endif %}</p>
+  {% if college.temporary_campus and college.campus_address %}
+  <p><strong>{{ t('campus_note') }}:</strong> {{ college.campus_address }}</p>
+  {% endif %}
+</section>
+
+<section class="mb-4" aria-label="{{ t('principal') }}">
+  <h2 class="h5">{{ t('principal') }}</h2>
+  <p>{{ college.principal_name or '—' }}</p>
+</section>
+
+<section class="mb-4" aria-label="{{ t('courses') }}">
+  <h2 class="h5">{{ t('courses') }}</h2>
+  {% if college.courses %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <caption class="visually-hidden">{{ t('courses') }}</caption>
+      <thead><tr><th scope="col">{{ t('courses') }}</th><th scope="col">{{ t('seats') }}</th><th scope="col">{{ t('vacancies') }}</th></tr></thead>
+      <tbody>
+        {% for c in college.courses %}
+        <tr><td>{{ c.name_hi if lang == 'hi' and c.name_hi else c.name_en }}</td><td>{{ c.seats if c.seats is not none else '—' }}</td><td>{{ c.vacancies if c.vacancies is not none else '—' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><span class="visually-hidden">No courses listed yet</span>No course information published yet.</div>
+  {% endif %}
+</section>
+
+<section class="mb-4" aria-label="{{ t('contact') }}">
+  <h2 class="h5">{{ t('contact') }}</h2>
+  {% if college.verified %}
+  <ul class="list-unstyled mb-2">
+    {% if college.phone %}<li>☎ {{ college.phone }}</li>{% endif %}
+    {% if college.email %}<li>✉ {{ college.email }}</li>{% endif %}
+    {% if college.principal_phone %}<li>☎ {{ t('principal') }}: {{ college.principal_phone }}</li>{% endif %}
+    {% if college.principal_email %}<li>✉ {{ t('principal') }}: {{ college.principal_email }}</li>{% endif %}
+  </ul>
+  {% else %}
+  <p class="small alert alert-warning">{{ t('unverified_notice') }}</p>
+  {% endif %}
+  {% if college.website %}
+  <p><a href="{{ college.website }}" rel="noopener noreferrer">{{ t('website') }} ↗</a></p>
+  {% endif %}
+</section>
+
+<section class="mb-4" aria-label="{{ t('notices') }}">
+  <h2 class="h5">{{ t('notices') }}</h2>
+  {% if notices %}
+  <ul>
+    {% for n in notices %}
+  <li>{% set n_title = n.title_hi if lang == 'hi' and n.title_hi else n.title_en %}{% set n_body = n.body_hi if lang == 'hi' and n.body_hi else n.body_en %}<strong>{{ n_title }}</strong>{% if n_body %} — {{ n_body }}{% endif %}</li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">{{ t('results_empty') }}</div>
+  {% endif %}
+</section>
+{% endblock %}

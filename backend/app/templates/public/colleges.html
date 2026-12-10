@@ -1,0 +1,63 @@
+{% extends "public/base.html" %}
+{% block title %}{{ t('nav_colleges') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('nav_colleges') }}</h1>
+<p class="text-muted">{{ total }} {{ t('colleges_found') }}</p>
+
+<form method="get" action="/colleges" class="row g-2 mb-3" aria-label="{{ t('search') }}">
+  <div class="col-12">
+    <label class="form-label visually-hidden" for="q">{{ t('search') }}</label>
+    <input class="form-control" type="search" id="q" name="q" value="{{ filters.get('q', '') }}" placeholder="{{ t('search_placeholder') }}">
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="type">{{ t('filter_type') }}</label>
+    <select class="form-select" id="type" name="type">
+      <option value="">{{ t('all_types') }}</option>
+      {% for ct in college_types %}
+      <option value="{{ ct }}" {% if filters.get('type') == ct %}selected{% endif %}>{{ ct.replace('_', ' ') }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="district">{{ t('filter_district') }}</label>
+    <select class="form-select" id="district" name="district">
+      <option value="">{{ t('all_districts') }}</option>
+      {% for d in districts %}
+      <option value="{{ d }}" {% if filters.get('district') == d %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="block">{{ t('filter_block') }}</label>
+    <input class="form-control" id="block" name="block" value="{{ filters.get('block', '') }}" placeholder="{{ t('filter_block') }}">
+  </div>
+  <div class="col-12 col-md-3 d-grid d-md-flex align-items-end gap-2">
+    <button class="btn btn-primary" type="submit">{{ t('apply_filters') }}</button>
+    <a class="btn btn-outline-secondary" href="/colleges">{{ t('clear_filters') }}</a>
+  </div>
+</form>
+
+{% if colleges %}
+<div class="row g-3">
+  {% for c in colleges %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="college-card">
+      <h2 class="h6 mb-1">
+        <a href="/colleges/{{ c.slug }}">{{ c.name_hi if lang == 'hi' and c.name_hi else c.name_en }}</a>
+      </h2>
+      {% if lang == 'hi' and c.name_hi %}<p class="small text-muted mb-1">{{ c.name_en }}</p>{% endif %}
+      <p class="small mb-1">
+        {% if c.code %}<span class="badge bg-secondary">{{ c.code }}</span>{% endif %}
+        <span class="badge bg-light text-dark">{{ c.type.replace('_', ' ') }}</span>
+        <span class="badge {{ 'badge-verified' if c.verified else 'badge-unverified' }}">{{ t('verified_badge') if c.verified else t('unverified_badge') }}</span>
+      </p>
+      <p class="small mb-2">{{ c.district or '' }}{% if c.block %} · {{ c.block }}{% endif %}</p>
+      <a class="btn btn-sm btn-outline-primary" href="/colleges/{{ c.slug }}">{{ t('view_profile') }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state" role="status">{{ t('no_results') }}</div>
+{% endif %}
+{% endblock %}
