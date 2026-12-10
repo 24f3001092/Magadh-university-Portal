@@ -10,6 +10,15 @@ from app.services import audit
 from app.services.permissions import require_roles
 
 
+def _parse_dt(value):
+    if not value:
+        return None
+    try:
+        return dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
 @api_bp.post("/tenders")
 @require_roles("university_admin", "super_admin")
 def create_tender():
@@ -22,8 +31,8 @@ def create_tender():
         description_en=data.get("description_en"),
         description_hi=data.get("description_hi"),
         document_url=data.get("document_url"),
-        opens_at=data.get("opens_at"),
-        closes_at=data.get("closes_at"),
+        opens_at=_parse_dt(data.get("opens_at")) or dt.datetime.now(dt.timezone.utc),
+        closes_at=_parse_dt(data.get("closes_at")),
         created_by_user_id=g.current_user.id,
     )
     db.session.add(tender)
