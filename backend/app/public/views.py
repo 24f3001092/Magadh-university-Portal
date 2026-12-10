@@ -24,12 +24,12 @@ STATIC_PAGES = {
         "title_en": "About the University",
         "title_hi": "विश्वविद्यालय परिचय",
         "body_en": [
-            "Magadh University, Bodh Gaya, serves students across the districts of the Magadh region of Bihar through its departments and a large network of constituent and affiliated colleges.",
+            "Magadh University, Bodh Gaya, established in 1962, serves students across five districts of the Magadh region of Bihar — Arwal, Aurangabad, Gaya, Jehanabad and Nawada — through its departments and a network of constituent and affiliated colleges.",
             "The university offers programmes in humanities, sciences, commerce, education, law, engineering and vocational studies.",
             "This prototype contains only fictional demonstration content.",
         ],
         "body_hi": [
-            "मगध विश्वविद्यालय, बोधगया, बिहार के मगध क्षेत्र के ज़िलों के विद्यार्थियों को अपने विभागों तथा संबद्ध महाविद्यालयों के विशाल तंत्र द्वारा शिक्षा उपलब्ध कराता है।",
+            "मगध विश्वविद्यालय, बोधगया की स्थापना 1962 में हुई। यह बिहार के मगध क्षेत्र के पाँच ज़िलों — अरवल, औरंगाबाद, गया, जहानाबाद एवं नवादा — के विद्यार्थियों को अपने विभागों तथा संबद्ध महाविद्यालयों के तंत्र द्वारा शिक्षा उपलब्ध कराता है।",
             "विश्वविद्यालय में कला, विज्ञान, वाणिज्य, शिक्षा, विधि, अभियांत्रिकी तथा व्यावसायिक अध्ययन के कार्यक्रम संचालित हैं।",
             "इस प्रोटोटाइप में केवल काल्पनिक प्रदर्शन सामग्री है।",
         ],
@@ -62,14 +62,16 @@ STATIC_PAGES = {
         "title_en": "Admission and Examination",
         "title_hi": "प्रवेश एवं परीक्षा",
         "body_en": [
-            "Undergraduate and postgraduate admissions are conducted through the Samarth portal. Please apply there; this portal does not collect admission applications.",
-            "Examination forms, admit cards and results services are provided from this portal as they are built.",
-            "Samarth admission portal: https://samarth.gov.in",
+            "Undergraduate and postgraduate admissions are conducted through the official Samarth admission portal. Please apply there; this portal does not collect admission applications.",
+            "Official links (we link out and never collect admissions ourselves): Samarth admission portal — magadhuniversityadm.samarth.edu.in; Samarth student portal (certificates, registrations, payments) — sportal.magadhuniversity.ac.in.",
+            "Migration certificate applications and their fee payments must be made through the official student portal link only, as per university notices.",
+            "Examination forms, admit cards and results services will be provided from this portal as they are built.",
         ],
         "body_hi": [
-            "स्नातक एवं परास्नातक प्रवेश समर्थ पोर्टल के माध्यम से होते हैं। कृपया वहीं आवेदन करें; यह पोर्टल प्रवेश आवेदन एकत्र नहीं करता।",
+            "स्नातक एवं परास्नातक प्रवेश आधिकारिक समर्थ प्रवेश पोर्टल के माध्यम से होते हैं। कृपया वहीं आवेदन करें; यह पोर्टल प्रवेश आवेदन एकत्र नहीं करता।",
+            "आधिकारिक लिंक (हम केवल लिंक देते हैं, आवेदन स्वयं एकत्र नहीं करते): समर्थ प्रवेश पोर्टल — magadhuniversityadm.samarth.edu.in; समर्थ छात्र पोर्टल (प्रमाणपत्र, पंजीकरण, भुगतान) — sportal.magadhuniversity.ac.in।",
+            "विश्वविद्यालय की सूचनानुसार प्रवासन प्रमाणपत्र (माइग्रेशन सर्टिफिकेट) के आवेदन एवं शुल्क भुगतान केवल आधिकारिक छात्र पोर्टल लिंक से ही करें।",
             "परीक्षा फ़ॉर्म, एडमिट कार्ड एवं परिणाम सेवाएँ इस पोर्टल से उपलब्ध होंगी।",
-            "समर्थ प्रवेश पोर्टल: https://samarth.gov.in",
         ],
     },
     "student-cells": {
@@ -160,12 +162,16 @@ STATIC_PAGES = {
         "title_en": "Contact",
         "title_hi": "संपर्क",
         "body_en": [
-            "Magadh University, Bodh Gaya, Bihar.",
-            "Prototype notice: the phone numbers and email addresses shown anywhere on this site are fictional.",
+            "Magadh University, Bodh Gaya, Bihar 824234.",
+            "Official enquiry emails: contact@magadhuniversity.ac.in · info@magadhuniversity.ac.in",
+            "Registrar's office: registrar-mu-bih@nic.in · Examination wing: muexambodhgaya@gmail.com",
+            "Prototype notice: phone numbers and other contact details shown anywhere on this site (other than the official emails above) are fictional.",
         ],
         "body_hi": [
-            "मगध विश्वविद्यालय, बोधगया, बिहार।",
-            "प्रोटोटाइप सूचना: इस साइट पर दिखाए गए फ़ोन नंबर एवं ईमेल काल्पनिक हैं।",
+            "मगध विश्वविद्यालय, बोधगया, बिहार 824234।",
+            "आधिकारिक जानकारी हेतु ईमेल: contact@magadhuniversity.ac.in · info@magadhuniversity.ac.in",
+            "कुलसचिव कार्यालय: registrar-mu-bih@nic.in · परीक्षा अनुभाग: muexambodhgaya@gmail.com",
+            "प्रोटोटाइप सूचना: इस साइट पर दिखाए गए फ़ोन नंबर एवं अन्य संपर्क (ऊपर दिए आधिकारिक ईमेल के अतिरिक्त) काल्पनिक हैं।",
         ],
     },
     "privacy": {

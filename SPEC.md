@@ -167,3 +167,68 @@ backup and restore.
 | 4 | Remaining services, grievances, affiliation applications | All services are configured and tested |
 | 5 | Exam forms, admit cards, results | One full sample exam cycle runs end to end |
 | 6 | Alumni, tenders, IQAC, reports, hardening, load and accessibility tests, deployment | Checklist passes and open issues are listed |
+
+---
+
+# Context update: audit of current web presence (v2)
+
+This section records the verified context that the implementation must respect.
+
+## Scale and jurisdiction
+
+- Established 1962. Jurisdiction: five districts — Arwal, Aurangabad, Gaya, Jehanabad, Nawada.
+- College counts: 19 constituent, 39 affiliated (official list), plus numerous B.Ed.,
+  law, minority and vocational institutions (aggregator listings run much higher — the
+  directory must be CSV-importable so the full list can be loaded and verified).
+- Student scale: on the order of 200–300k students after the 2018 bifurcation that
+  created Patliputra University. Load targets: plan for result-day and admission-day
+  spikes; measure before claiming capacity (target under discussion: ~50k concurrent).
+
+## Findings that drive requirements
+
+- The old site is static, desktop-era, not mobile-first, no evident GIGW/WCAG compliance.
+- Functions are scattered: Samarth admission portal (magadhuniversityadm.samarth.edu.in),
+  Samarth student portal (sportal.magadhuniversity.ac.in — migration/marksheet/
+  registration/certificate services with "Apply Now" and "Track & Download"),
+  legacy magadhonline.in (third-party; marksheet downloads, old scheme fee portals,
+  cutt.ly shortlinks that break). We do not scrape or assume APIs from any of these.
+- Some links are broken/login-gated; e-tender PDFs on third-party hosting break.
+- University notices state migration-certificate applications and their fee payments
+  must go through the official student portal link only.
+
+## Integration strategy
+
+- Admissions: stay on Samarth; link clearly; never re-collect admission applications.
+- Exams/results: prefer Samarth's examination module; otherwise build in later phases
+  with CSV adapters so an official API can replace imports later. Write the adapter
+  interface now (already implemented for colleges).
+- Student services: migrate into this portal's service engine (Phase 3), keeping
+  application state machine and idempotent webhook-confirmed payments.
+- Payment gateway: certified provider (e.g. Razorpay/PayU class) in test mode;
+  RBI 2FA flows; no card data on our servers; QR-coded receipts.
+- Dual operation during migration: keep official portals authoritative while this
+  platform ramps up; do not break existing student flows.
+
+## Compliance commitments
+
+- DPDP Act 2023 / Rules 2025: data minimisation, notice + consent at collection
+  (signup form already shows the notice), rights (view/correct), breach reporting,
+  DPO contact to be named by the university.
+- RBI/NPCI: 2FA on payments, PCI DSS gateway, idempotent webhooks, reconciliation.
+- GIGW 3.0 / WCAG 2.1 AA: semantic HTML, keyboard navigation, alt text, bilingual
+  hi/en, mobile-first; automated accessibility checks in Phase 6.
+- Audit trail for logins, record changes, approvals, marks and payments (implemented
+  in Phase 1; expanded per phase).
+
+## User journeys to support (from audit)
+
+1. New applicant: site → Samarth admission link → apply/pay there → returns to this
+   portal to track enrollment.
+2. Current student: login → apply (migration/marksheet/etc.) → upload documents →
+   pay (UPI 2FA, test mode) → track status → download issued PDF.
+3. Result day: student logs in, sees only own results, downloads consolidated
+   marksheet; pages cached and rate limited.
+4. Principal: logs into college dashboard, verifies student exam forms in batch,
+   edits college profile (draft → submitted → approved → published with versions).
+5. Registrar: admin dashboards (admissions today, pending forms, payments), publishes
+   tender notices, exports NIRF/enrollment reports.

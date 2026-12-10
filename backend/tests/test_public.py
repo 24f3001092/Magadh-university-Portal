@@ -66,8 +66,20 @@ def test_static_pages_render(client):
 
 def test_samarth_link_present_not_recollected(client):
     html = client.get("/admission-examination").get_data(as_text=True)
-    assert "samarth.gov.in" in html
+    assert "magadhuniversityadm.samarth.edu.in" in html
+    assert "sportal.magadhuniversity.ac.in" in html
     assert "does not collect admission applications" in html
+
+
+def test_contact_page_shows_official_emails(client):
+    html = client.get("/contact").get_data(as_text=True)
+    for email in (
+        "contact@magadhuniversity.ac.in",
+        "info@magadhuniversity.ac.in",
+        "registrar-mu-bih@nic.in",
+        "muexambodhgaya@gmail.com",
+    ):
+        assert email in html
 
 
 def test_404_page(client):
